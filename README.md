@@ -62,6 +62,11 @@ Diğer seçenekler:
 | `--stills 2,12,40` | Video yerine birkaç PNG kare (hızlı kontrol) | |
 | `--software` | Ekran kartı yoksa yazılımla render | Linux'ta ekran yoksa otomatik |
 | `--out out/deneme.mp4` | Çıktı dosyası | `out/<bölüm>.mp4` |
+| `--bitrate 30000000` | Video bit hızı (bit/sn) | 1080p30 için 16 Mbps |
+| `--png` | Eski ve yavaş yöntem: her kare PNG olarak ffmpeg'e | kapalı |
+
+Kayıt, videoyu doğrudan tarayıcının içinde (WebCodecs, mümkünse donanım H.264) kodlar.
+Tarayıcı bunu desteklemezse otomatik olarak PNG + ffmpeg yöntemine geçer.
 
 ## Yeni bölüm ekleme
 
