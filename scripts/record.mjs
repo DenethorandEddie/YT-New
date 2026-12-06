@@ -5,6 +5,7 @@
 //   npm run record -- --stills 0,8,15   (just a few PNG frames, for a quick look)
 //
 // Options: --episode --fps --w --h --out --from --to (seconds) --stills a,b,c --software
+//          --bitrate (bits/s) --png (old, slower PNG + ffmpeg pipeline)
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -75,24 +76,45 @@ if (stills) {
   const from = Number(opt('from', 0));
   const to = Math.min(Number(opt('to', info.duration)), info.duration);
   const total = Math.round((to - from) * fps);
-  const ff = spawn('ffmpeg', [
-    '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out,
-  ], { stdio: ['pipe', 'inherit', 'inherit'] });
-  const done = new Promise((res, rej) => ff.on('close', (c) => (c === 0 ? res() : rej(new Error(`ffmpeg exited ${c}`)))));
-  const t0 = Date.now();
-  await grab(from);
-  for (let i = 0; i < total; i++) {
-    const png = await grab(from + i / fps);
-    if (!ff.stdin.write(png)) await new Promise((r) => ff.stdin.once('drain', r));
-    if (i % fps === 0 || i === total - 1) {
-      const el = (Date.now() - t0) / 1000;
-      const eta = (el / (i + 1)) * (total - i - 1);
-      process.stdout.write(`\rframe ${i + 1}/${total}  ·  ${(el / (i + 1)).toFixed(2)} s/frame  ·  ETA ${fmt(eta)}   `);
+  const progress = (i, n, el) => {
+    const eta = (el / i) * (n - i);
+    process.stdout.write(`\rframe ${i}/${n}  ·  ${(i / el).toFixed(1)} fps  ·  ETA ${fmt(eta)}   `);
+  };
+  let fast = !opt('png', false);
+  if (fast) {
+    // Encode inside the page with WebCodecs: hardware H.264, no per-frame PNG transfer.
+    try {
+      await page.exposeFunction('reportProgress', progress);
+      const bitrate = Number(opt('bitrate', Math.round((w * h * fps) / (1920 * 1080 * 30) * 16e6)));
+      const size = await page.evaluate((o) => window.museum.encode(o), { fps, bitrate, from, to });
+      const bufs = [];
+      const step = 8 * 1024 * 1024;
+      for (let off = 0; off < size; off += step) {
+        const b64 = await page.evaluate(([o, l]) => window.museum.readChunk(o, l), [off, step]);
+        bufs.push(Buffer.from(b64, 'base64'));
+      }
+      writeFileSync(out, Buffer.concat(bufs));
+    } catch (e) {
+      console.warn(`\nIn-browser encoding unavailable (${e.message.split('\n')[0]}); falling back to PNG + ffmpeg.`);
+      fast = false;
     }
   }
-  ff.stdin.end();
-  await done;
+  if (!fast) {
+    const ff = spawn('ffmpeg', [
+      '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out,
+    ], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const done = new Promise((res, rej) => ff.on('close', (c) => (c === 0 ? res() : rej(new Error(`ffmpeg exited ${c}`)))));
+    const t0 = Date.now();
+    await grab(from);
+    for (let i = 0; i < total; i++) {
+      const png = await grab(from + i / fps);
+      if (!ff.stdin.write(png)) await new Promise((r) => ff.stdin.once('drain', r));
+      if (i % fps === 0 || i === total - 1) progress(i + 1, total, (Date.now() - t0) / 1000);
+    }
+    ff.stdin.end();
+    await done;
+  }
   console.log(`\nwrote ${out}`);
   // YouTube chapter list for the description
   const chapters = info.chapters.map((c) => `${fmt(Math.max(0, c.t))} ${c.name}`).join('\n');

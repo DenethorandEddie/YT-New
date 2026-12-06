@@ -8,6 +8,7 @@ import { setMaxAnisotropy } from './textures.js';
 import { buildMuseum } from './museum.js';
 import { buildTimeline } from './path.js';
 import { createComposer } from './post.js';
+import { encodeEpisode, sliceBase64 } from './encode.js';
 
 const params = new URLSearchParams(location.search);
 const episodeId = params.get('episode') || '1968';
@@ -73,7 +74,19 @@ async function init() {
   const chapters = timeline.chapters.map((c) => ({
     t: c.t, name: c.name || episode.exhibits[c.idx].title,
   }));
-  window.museum = { duration: timeline.duration, renderAt, chapters, episode };
+  let encoded = null;
+  window.museum = {
+    duration: timeline.duration, renderAt, chapters, episode,
+    // Encodes the whole tour inside the page; returns the MP4 size in bytes.
+    async encode({ fps = 30, bitrate = 16e6, from = 0, to = timeline.duration } = {}) {
+      encoded = await encodeEpisode({
+        canvas: renderer.domElement, renderAt, duration: timeline.duration, fps, bitrate, from, to,
+        onProgress: (i, n, el) => window.reportProgress?.(i, n, el),
+      });
+      return encoded.length;
+    },
+    readChunk: (offset, length) => sliceBase64(encoded, offset, length),
+  };
 
   if (!recording) {
     const hud = document.getElementById('hud');
