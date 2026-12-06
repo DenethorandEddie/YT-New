@@ -3,9 +3,9 @@
 // (useful when rendering on the CPU, where one browser uses about one core), then joins
 // the parts losslessly and adds the soundtrack.
 //
-//   node scripts/render-parallel.mjs --episode 1968-earthrise --jobs 4 [--w 1920 --h 1080 --fps 30]
+//   node scripts/render-parallel.mjs --episode 1968-earthrise --jobs 4 [--w 1920 --h 1080 --fps 30] [--webcodecs]
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, renameSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
@@ -18,6 +18,9 @@ const episode = opt('episode', '1968-earthrise');
 const jobs = Number(opt('jobs', 4));
 const fps = Number(opt('fps', 30));
 const pass = ['--episode', episode, '--fps', String(fps), '--w', opt('w', '1920'), '--h', opt('h', '1080')];
+// All parts must come from the same encoder to be joined without re-encoding. In-browser
+// H.264 is usually available to only one browser at a time, so the parts use PNG + ffmpeg.
+const encodeArgs = opt('webcodecs', false) ? [] : ['--png'];
 const out = resolve(root, opt('out', `out/${episode}.mp4`));
 const partsDir = out.replace(/\.mp4$/, '-parts');
 mkdirSync(partsDir, { recursive: true });
@@ -45,16 +48,23 @@ const duration = Number(m[1]);
 const frames = Math.round(duration * fps);
 console.log(`duration ${duration} s, ${frames} frames, ${jobs} jobs`);
 
-// Chunk boundaries on whole frames.
-const cuts = Array.from({ length: jobs + 1 }, (_, i) => Math.round((frames * i) / jobs) / fps);
-const parts = [];
-await Promise.all(cuts.slice(0, -1).map((from, i) => {
-  const to = cuts[i + 1];
-  const file = resolve(partsDir, `part${i}.mp4`);
-  parts.push(file);
-  if (existsSync(file) && !opt('force', false)) { console.log(`part ${i} exists, skipping`); return null; }
-  return run([...pass, '--no-build', '--no-audio', '--from', String(from), '--to', String(to), '--out', file], `part ${i}`);
-}));
+// Many short chunks on a queue of `jobs` workers: 3D-heavy stretches (the walk-through)
+// cost several times more per frame than exhibit views, so equal splits finish unevenly.
+const chunks = Number(opt('chunks', jobs * 8));
+const cuts = Array.from({ length: chunks + 1 }, (_, i) => Math.round((frames * i) / chunks) / fps);
+const parts = cuts.slice(0, -1).map((_, i) => resolve(partsDir, `part${String(i).padStart(3, '0')}.mp4`));
+let next = 0, done = 0;
+const worker = async () => {
+  while (next < chunks) {
+    const i = next++;
+    if (existsSync(parts[i]) && !opt('force', false)) { done++; continue; }
+    const tmp = parts[i].replace(/\.mp4$/, '.tmp.mp4');
+    await run([...pass, ...encodeArgs, '--no-build', '--no-audio', '--from', String(cuts[i]), '--to', String(cuts[i + 1]), '--out', tmp], null);
+    renameSync(tmp, parts[i]);
+    console.log(`chunk ${i + 1}/${chunks} done (${++done}/${chunks} total)`);
+  }
+};
+await Promise.all(Array.from({ length: jobs }, worker));
 
 const list = resolve(partsDir, 'list.txt');
 writeFileSync(list, parts.map((p) => `file '${p}'`).join('\n'));
