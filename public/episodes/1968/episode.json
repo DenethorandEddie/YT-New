@@ -1,0 +1,69 @@
+{
+  "year": 1968,
+  "title": "BACK IN '68",
+  "gallery": "Gallery I",
+  "subtitle": "The Road to the Moon",
+  "theme": {
+    "wall": "#1d2b3c",
+    "accent": "#c9a45c",
+    "frame": "gold"
+  },
+  "timing": {
+    "intro": 6,
+    "travel": 3.5,
+    "hold": 6,
+    "vitrine": 8,
+    "outro": 6
+  },
+  "exhibits": [
+    {
+      "image": "photos/S68-50712.jpg",
+      "title": "Apollo 7 on the Pad",
+      "date": "September 16, 1968",
+      "caption": "The first crewed Apollo mission waits under floodlights at Launch Complex 34, Cape Kennedy. It would fly in October.",
+      "credit": "NASA · S68-50712 · Public domain"
+    },
+    {
+      "image": "photos/S68-56050.jpg",
+      "title": "Leaving Earth",
+      "date": "December 21, 1968",
+      "caption": "Apollo 8 lifts off at 7:51 a.m. The first crew to ride a Saturn V, and the first humans to leave Earth's orbit.",
+      "credit": "NASA · S68-56050 · Public domain"
+    },
+    {
+      "image": "photos/jsc2008e049010.jpg",
+      "title": "The Crews",
+      "date": "December 1968",
+      "caption": "Prime crew (back): Frank Borman, Jim Lovell, Bill Anders. Backup crew (front): Neil Armstrong, Buzz Aldrin, Fred Haise.",
+      "credit": "NASA · jsc2008e049010 · Public domain"
+    },
+    {
+      "image": "photos/as08-14-2383.jpg",
+      "title": "Earthrise",
+      "date": "December 24, 1968",
+      "caption": "Taken by Bill Anders from lunar orbit. Often called one of the most influential photographs ever made.",
+      "credit": "NASA · AS08-14-2383 · Public domain"
+    },
+    {
+      "image": "photos/as08-12-2193.jpg",
+      "title": "Ten Orbits",
+      "date": "December 24, 1968",
+      "caption": "Apollo 8 circled the Moon ten times in about twenty hours. Its crew were the first people to see the far side with their own eyes.",
+      "credit": "NASA · AS08-12-2193 · Public domain"
+    },
+    {
+      "image": "photos/S69-15737.jpg",
+      "title": "Welcome Home",
+      "date": "December 27, 1968",
+      "caption": "Borman, Lovell and Anders arrive aboard the USS Yorktown after splashing down in the Pacific.",
+      "credit": "NASA · S69-15737 · Public domain"
+    }
+  ],
+  "vitrine": {
+    "screen": "photos/S68-55816.jpg",
+    "title": "Live from Lunar Orbit",
+    "date": "December 1968",
+    "caption": "Families across America watched Earth on their living-room sets, broadcast live from Apollo 8.",
+    "credit": "NASA · S68-55816 · Public domain"
+  }
+}

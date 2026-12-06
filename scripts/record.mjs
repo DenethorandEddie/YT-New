@@ -1,0 +1,105 @@
+#!/usr/bin/env node
+// Renders an episode frame by frame in headless Chromium and encodes an MP4 with ffmpeg.
+//
+//   npm run record -- --episode 1968 --fps 30 --out out/1968.mp4
+//   npm run record -- --stills 0,8,15   (just a few PNG frames, for a quick look)
+//
+// Options: --episode --fps --w --h --out --from --to (seconds) --stills a,b,c --software
+import { spawn } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { build, preview } from 'vite';
+import { chromium } from 'playwright';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const argv = process.argv.slice(2);
+const opt = (name, def) => {
+  const i = argv.indexOf(`--${name}`);
+  if (i < 0) return def;
+  const v = argv[i + 1];
+  return v === undefined || v.startsWith('--') ? true : v;
+};
+const episode = opt('episode', '1968');
+const fps = Number(opt('fps', 30));
+const w = Number(opt('w', 1920));
+const h = Number(opt('h', 1080));
+const out = resolve(root, opt('out', `out/${episode}.mp4`));
+const stills = opt('stills', null);
+// Software rendering (SwiftShader) for machines without a usable GPU, e.g. cloud containers.
+const software = opt('software', process.platform === 'linux' && !process.env.DISPLAY);
+
+const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+console.log('Building…');
+await build({ root, logLevel: 'warn' });
+const server = await preview({ root, preview: { port: 4173, strictPort: false }, logLevel: 'warn' });
+const url = server.resolvedUrls.local[0];
+
+const args = software
+  ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+  : ['--ignore-gpu-blocklist', '--enable-gpu', '--enable-gpu-rasterization'];
+const browser = await chromium.launch({ args });
+const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+page.on('console', (m) => { if (m.type() === 'error') console.error('[page]', m.text()); });
+page.on('pageerror', (e) => console.error('[page]', e.message));
+await page.goto(`${url}?record=1&episode=${episode}&w=${w}&h=${h}`);
+const info = await page.evaluate(async () => {
+  const m = await window.museumReady;
+  return { duration: m.duration, chapters: m.chapters, title: `${m.episode.title}: ${m.episode.subtitle}` };
+});
+const renderer = await page.evaluate(() => {
+  const gl = document.querySelector('canvas').getContext('webgl2');
+  const ext = gl.getExtension('WEBGL_debug_renderer_info');
+  return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'unknown';
+});
+console.log(`Episode ${episode}: ${info.duration.toFixed(1)} s · GPU: ${renderer}`);
+
+const canvas = page.locator('canvas');
+const grab = async (t) => {
+  await page.evaluate((tt) => window.museum.renderAt(tt), t);
+  return canvas.screenshot({ type: 'png' });
+};
+
+mkdirSync(dirname(out), { recursive: true });
+
+if (stills) {
+  const times = String(stills).split(',').map(Number);
+  await grab(0); // warm-up: compiles shaders and bakes shadows
+  for (const t of times) {
+    const file = out.replace(/\.mp4$/, '') + `-t${t}.png`;
+    writeFileSync(file, await grab(t));
+    console.log('wrote', file);
+  }
+} else {
+  const from = Number(opt('from', 0));
+  const to = Math.min(Number(opt('to', info.duration)), info.duration);
+  const total = Math.round((to - from) * fps);
+  const ff = spawn('ffmpeg', [
+    '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out,
+  ], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const done = new Promise((res, rej) => ff.on('close', (c) => (c === 0 ? res() : rej(new Error(`ffmpeg exited ${c}`)))));
+  const t0 = Date.now();
+  await grab(from);
+  for (let i = 0; i < total; i++) {
+    const png = await grab(from + i / fps);
+    if (!ff.stdin.write(png)) await new Promise((r) => ff.stdin.once('drain', r));
+    if (i % fps === 0 || i === total - 1) {
+      const el = (Date.now() - t0) / 1000;
+      const eta = (el / (i + 1)) * (total - i - 1);
+      process.stdout.write(`\rframe ${i + 1}/${total}  ·  ${(el / (i + 1)).toFixed(2)} s/frame  ·  ETA ${fmt(eta)}   `);
+    }
+  }
+  ff.stdin.end();
+  await done;
+  console.log(`\nwrote ${out}`);
+  // YouTube chapter list for the description
+  const chapters = info.chapters.map((c) => `${fmt(Math.max(0, c.t))} ${c.name}`).join('\n');
+  const txt = out.replace(/\.mp4$/, '-chapters.txt');
+  writeFileSync(txt, `${info.title}\n\n${chapters}\n`);
+  console.log(`wrote ${txt}`);
+}
+
+await browser.close();
+server.httpServer.close();
