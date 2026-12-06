@@ -165,7 +165,7 @@ export async function buildMuseum(scene, episode, baseUrl) {
 
   // ---------- exhibits ----------
   const exhibits = [];
-  const textures = await Promise.all(episode.exhibits.map((e) => load(e.image)));
+  const textures = await Promise.all(episode.exhibits.map((e) => load(e.poster || e.image)));
   episode.exhibits.forEach((ex, i) => {
     const row = Math.floor(i / 2);
     const side = ex.side === 'right' ? 1 : ex.side === 'left' ? -1 : (i % 2 === 0 ? -1 : 1);
@@ -222,6 +222,7 @@ export async function buildMuseum(scene, episode, baseUrl) {
       // where the camera looks: a little toward the label
       focus: centre.clone().addScaledVector(right, 0.32).setY(FRAME_Y - 0.08),
       halfWidth: mw / 2 + FRAME_W + plaqueOffset,
+      pw, ph,
     });
   });
 
@@ -318,7 +319,7 @@ export async function buildMuseum(scene, episode, baseUrl) {
     new THREE.MeshStandardMaterial({ color: '#cfc6b3', roughness: 0.5 }));
   bezel.position.set(-0.07, 0.42, 0.235);
   tv.add(bezel);
-  const screenTex = await load(episode.vitrine.screen);
+  const screenTex = await load(episode.vitrine.poster || episode.vitrine.image || episode.vitrine.screen);
   // slightly bulged CRT glass: a plane pushed forward in the middle
   const screenGeo = new THREE.PlaneGeometry(0.4, 0.32, 24, 24);
   {
@@ -387,6 +388,8 @@ export async function buildMuseum(scene, episode, baseUrl) {
   return {
     exhibits,
     vitrine: new THREE.Vector3(0, 1.25, zVitrine),
+    // world-space centre of the TV screen (vitrine at x=0, TV raised 0.94, screen offset)
+    screen: { centre: new THREE.Vector3(-0.07, 0.94 + 0.42, zVitrine + 0.247 + 0.012), normal: new THREE.Vector3(0, 0, 1), w: 0.4, h: 0.32 },
     title: new THREE.Vector3(0, 2.5, zEnd),
     zStart, zEnd, eye: 1.62,
     shadowLights,

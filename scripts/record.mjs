@@ -6,12 +6,15 @@
 //
 // Options: --episode --fps --w --h --out --from --to (seconds) --stills a,b,c --software
 //          --bitrate (bits/s) --png (old, slower PNG + ffmpeg pipeline)
+//          --mix-only (just build audio/mix.m4a for the live preview)
+//          --no-build --no-audio (used by render-parallel.mjs for its chunks)
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, preview } from 'vite';
 import { chromium } from 'playwright';
+import { buildMix, mux } from './mix.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -21,7 +24,7 @@ const opt = (name, def) => {
   const v = argv[i + 1];
   return v === undefined || v.startsWith('--') ? true : v;
 };
-const episode = opt('episode', '1968');
+const episode = opt('episode', '1968-earthrise');
 const fps = Number(opt('fps', 30));
 const w = Number(opt('w', 1920));
 const h = Number(opt('h', 1080));
@@ -32,8 +35,10 @@ const software = opt('software', process.platform === 'linux' && !process.env.DI
 
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-console.log('Building…');
-await build({ root, logLevel: 'warn' });
+if (!opt('no-build', false)) {
+  console.log('Building…');
+  await build({ root, logLevel: 'warn' });
+}
 const server = await preview({ root, preview: { port: 4173, strictPort: false }, logLevel: 'warn' });
 const url = server.resolvedUrls.local[0];
 
@@ -47,7 +52,7 @@ page.on('pageerror', (e) => console.error('[page]', e.message));
 await page.goto(`${url}?record=1&episode=${episode}&w=${w}&h=${h}`);
 const info = await page.evaluate(async () => {
   const m = await window.museumReady;
-  return { duration: m.duration, chapters: m.chapters, title: `${m.episode.title}: ${m.episode.subtitle}` };
+  return { duration: m.duration, chapters: m.chapters, audio: m.audio, title: `${m.episode.title}: ${m.episode.subtitle}` };
 });
 const renderer = await page.evaluate(() => {
   const gl = document.querySelector('canvas').getContext('webgl2');
@@ -55,6 +60,7 @@ const renderer = await page.evaluate(() => {
   return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'unknown';
 });
 console.log(`Episode ${episode}: ${info.duration.toFixed(1)} s · GPU: ${renderer}`);
+if (opt('verbose', false)) console.log(info.chapters.map((c) => `${c.t.toFixed(1)}  ${c.name}`).join('\n'));
 
 const canvas = page.locator('canvas');
 const grab = async (t) => {
@@ -63,6 +69,31 @@ const grab = async (t) => {
 };
 
 mkdirSync(dirname(out), { recursive: true });
+const epDir = resolve(root, 'public/episodes', episode);
+const musicFile = resolve(epDir, 'audio/music.mp3');
+const makeMix = () => {
+  if (!info.audio?.length) return null;
+  const file = resolve(epDir, 'audio/mix.m4a');
+  buildMix({ schedule: info.audio, duration: info.duration, dir: epDir, out: file, musicFile });
+  console.log(`wrote ${file}`);
+  return file;
+};
+
+// YouTube chapter list for the description
+const writeChapters = () => {
+  const chapters = info.chapters.map((c) => `${fmt(Math.max(0, c.t))} ${c.name}`).join('\n');
+  const txt = out.replace(/\.mp4$/, '-chapters.txt');
+  writeFileSync(txt, `${info.title}\n\n${chapters}\n`);
+  console.log(`wrote ${txt}`);
+};
+
+if (opt('mix-only', false)) {
+  makeMix();
+  writeChapters();
+  await browser.close();
+  server.httpServer.close();
+  process.exit(0);
+}
 
 if (stills) {
   const times = String(stills).split(',').map(Number);
@@ -115,12 +146,15 @@ if (stills) {
     ff.stdin.end();
     await done;
   }
+  const mixFile = opt('no-audio', false) ? null : makeMix();
+  if (mixFile && from === 0 && to >= info.duration) {
+    const silent = out.replace(/\.mp4$/, '-video.mp4');
+    const { renameSync } = await import('node:fs');
+    renameSync(out, silent);
+    mux(silent, mixFile, out);
+  }
   console.log(`\nwrote ${out}`);
-  // YouTube chapter list for the description
-  const chapters = info.chapters.map((c) => `${fmt(Math.max(0, c.t))} ${c.name}`).join('\n');
-  const txt = out.replace(/\.mp4$/, '-chapters.txt');
-  writeFileSync(txt, `${info.title}\n\n${chapters}\n`);
-  console.log(`wrote ${txt}`);
+  writeChapters();
 }
 
 await browser.close();

@@ -19,10 +19,10 @@ export async function encodeEpisode({ canvas, renderAt, duration, fps, bitrate, 
   await output.start();
 
   const total = Math.round((to - from) * fps);
-  renderAt(from); // warm-up: shader compile + shadow bake
+  await renderAt(from); // warm-up: shader compile + shadow bake
   const t0 = performance.now();
   for (let i = 0; i < total; i++) {
-    renderAt(from + i / fps);
+    await renderAt(from + i / fps);
     await source.add(i / fps, 1 / fps);
     if (onProgress && (i % fps === 0 || i === total - 1)) {
       onProgress(i + 1, total, (performance.now() - t0) / 1000);

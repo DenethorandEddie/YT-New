@@ -1,0 +1,231 @@
+{
+  "id": "1968-earthrise",
+  "year": 1968,
+  "title": "BACK IN '68",
+  "gallery": "Gallery I",
+  "subtitle": "The Year That Ended With Earthrise",
+  "theme": {
+    "wall": "#1d2b3c",
+    "accent": "#c9a45c",
+    "frame": "gold"
+  },
+  "voice": {
+    "id": "pqHfZKP75CvOlQylNhV4",
+    "name": "Bill",
+    "model": "eleven_multilingual_v2"
+  },
+  "intro": {
+    "narration": "Some years pass quietly. Nineteen sixty-eight was not one of them. In twelve months, America lived through a war that turned overnight, a president who stepped aside, two assassinations, cities on fire, and an election decided by less than one percent. And then, just before Christmas, three men flew to the Moon and sent back a picture that changed how we see our own home. Come on in. Let's walk through that year together, one picture at a time."
+  },
+  "exhibits": [
+    {
+      "image": "media/nara-541870-hue-tet.jpg",
+      "title": "The Tet Offensive",
+      "chapter": "January: The Tet Offensive",
+      "date": "January–February 1968",
+      "caption": "Families flee the fighting in Hue, crossing the Perfume River beside a bridge blown apart in the battle.",
+      "credit": "U.S. Department of Defense · National Archives (541870) · Public domain",
+      "creditShort": "Photo: U.S. Department of Defense / National Archives",
+      "kenburns": {
+        "x": 0.5,
+        "y": 0.55,
+        "zoom": 0.12
+      },
+      "narration": "The year began with a surprise. On the night of January thirtieth, during the Lunar New Year truce, North Vietnamese and Viet Cong forces struck more than a hundred cities and towns across South Vietnam at once. In the old imperial city of Hue, the fighting went on for nearly a month. Here, families carry what they can across the Perfume River, beside a bridge torn apart by the battle. Back home, Americans watched it all on the evening news. And for many of them, that was the moment the war stopped making sense."
+    },
+    {
+      "video": {
+        "src": "media/lbj-march31.webm",
+        "start": 0,
+        "feature": {
+          "from": 22.8,
+          "to": 36.6
+        }
+      },
+      "poster": "media/lbj-march31-poster.jpg",
+      "title": "\"I Shall Not Seek\"",
+      "chapter": "March: The President Steps Aside",
+      "date": "March 31, 1968",
+      "caption": "President Lyndon B. Johnson addresses the nation from the Oval Office, live on all three networks.",
+      "credit": "LBJ Presidential Library · Public domain",
+      "creditShort": "Film: LBJ Presidential Library",
+      "narration": "On the last night of March, President Lyndon Johnson asked for time on all three networks. Most people expected a speech about Vietnam, and for most of the evening, that's what they got. He announced that the bombing of North Vietnam would be scaled back. Then, near the very end, he looked up from his papers and said something no one in the country saw coming."
+    },
+    {
+      "image": "media/loc-2020737864-mlk-rally.jpg",
+      "title": "Remembering Dr. King",
+      "chapter": "April: Dr. King",
+      "date": "April 1968",
+      "caption": "New Yorkers gather in Central Park to honor Dr. Martin Luther King Jr. after his assassination in Memphis.",
+      "credit": "Bernard Gotfryd · Library of Congress · No known restrictions",
+      "creditShort": "Photo: Bernard Gotfryd / Library of Congress",
+      "kenburns": {
+        "x": 0.6,
+        "y": 0.4,
+        "zoom": 0.12
+      },
+      "narration": "Just four days later, on April fourth, Dr. Martin Luther King Junior was shot and killed on the balcony of the Lorraine Motel in Memphis, Tennessee. He was thirty-nine years old. He had gone to Memphis to stand with striking sanitation workers. In the days that followed, people gathered all across the country to remember him. This crowd came together in New York's Central Park. Look at their faces. Grief, anger, disbelief, all at once."
+    },
+    {
+      "image": "media/loc-2011648319-smoke-capitol.jpg",
+      "title": "Smoke Over Washington",
+      "chapter": "April: Cities on Fire",
+      "date": "April 6, 1968",
+      "caption": "Smoke from burning buildings drifts behind the U.S. Capitol during the unrest that followed Dr. King's death.",
+      "credit": "U.S. News & World Report · Library of Congress · No known restrictions",
+      "creditShort": "Photo: U.S. News & World Report / Library of Congress",
+      "kenburns": {
+        "x": 0.5,
+        "y": 0.4,
+        "zoom": 0.1
+      },
+      "narration": "The grief turned to fury in more than a hundred American cities. In Washington, D.C., fires burned for days, just blocks from the White House. This photograph was taken on April sixth. If you look past the trees, you can see the smoke drifting behind the dome of the Capitol. Whole neighborhoods along Fourteenth Street and H Street were left in ruins, and some of them would take decades to recover."
+    },
+    {
+      "image": "media/loc-2011648318-soldiers-capitol.jpg",
+      "title": "Troops at the Capitol",
+      "chapter": "April: Troops in the Capital",
+      "date": "April 8, 1968",
+      "caption": "Soldiers stand guard at the U.S. Capitol, part of the force sent to restore order in Washington.",
+      "credit": "Warren K. Leffler, U.S. News & World Report · Library of Congress · No known restrictions",
+      "creditShort": "Photo: Warren K. Leffler / Library of Congress",
+      "kenburns": {
+        "x": 0.45,
+        "y": 0.5,
+        "zoom": 0.1
+      },
+      "narration": "To restore order, more than thirteen thousand federal troops and National Guardsmen were sent into the nation's capital. It was the largest military occupation of an American city since the Civil War. For a few strange days, soldiers in helmets stood guard on the grounds of the Capitol itself, and a curfew emptied the streets every evening."
+    },
+    {
+      "image": "media/loc-2003673965-civil-rights-act.jpg",
+      "title": "The Fair Housing Act",
+      "chapter": "April: The Civil Rights Act",
+      "date": "April 11, 1968",
+      "caption": "President Johnson signs the Civil Rights Act of 1968, including the Fair Housing Act, one week after Dr. King's death.",
+      "credit": "Warren K. Leffler, U.S. News & World Report · Library of Congress · No known restrictions",
+      "creditShort": "Photo: Warren K. Leffler / Library of Congress",
+      "kenburns": {
+        "x": 0.4,
+        "y": 0.6,
+        "zoom": 0.1
+      },
+      "narration": "Out of all that sorrow came one lasting change. On April eleventh, exactly one week after Dr. King's death, President Johnson signed the Civil Rights Act of nineteen sixty-eight. At its heart was the Fair Housing Act, which made it illegal to refuse to sell or rent a home to someone because of their race, religion, or national origin. Fair housing bills had failed in Congress again and again. This time, the House passed it the day before he signed it."
+    },
+    {
+      "image": "media/loc-2017650266-resurrection-city.jpg",
+      "title": "Resurrection City",
+      "chapter": "May: Resurrection City",
+      "date": "May 21, 1968",
+      "caption": "An aerial view of the Poor People's Campaign encampment on the National Mall, between the Lincoln Memorial and the Washington Monument.",
+      "credit": "U.S. News & World Report · Library of Congress · No known restrictions",
+      "creditShort": "Photo: U.S. News & World Report / Library of Congress",
+      "kenburns": {
+        "x": 0.5,
+        "y": 0.55,
+        "zoom": 0.14
+      },
+      "narration": "Dr. King had been planning one more march before he died, a Poor People's Campaign to bring the struggle against poverty straight to Washington. His friend Ralph Abernathy carried it on. In May, thousands of people from all across the country built a town of plywood shelters right on the National Mall. They called it Resurrection City. Then the rain came, week after week, and turned it into a sea of mud. By late June, it was gone."
+    },
+    {
+      "image": "media/rfk-1968-campaign-portrait.jpg",
+      "title": "Robert F. Kennedy",
+      "chapter": "June: Robert Kennedy",
+      "date": "March–June 1968",
+      "caption": "Senator Robert F. Kennedy, from a 1968 campaign handout for the Democratic presidential nomination.",
+      "credit": "Kennedy for President Committee · Public domain",
+      "creditShort": "Photo: Kennedy for President Committee",
+      "kenburns": {
+        "x": 0.5,
+        "y": 0.4,
+        "zoom": 0.08
+      },
+      "narration": "Robert Kennedy entered the race for president in March. For many Americans, especially younger ones, he felt like a second chance after losing his brother. On the night of June fourth, he won the California primary. Just after midnight, as he left the ballroom of the Ambassador Hotel in Los Angeles, he was shot. He died the next day, at the age of forty-two. When his funeral train carried him from New York to Washington, people lined the tracks for more than two hundred miles to say goodbye."
+    },
+    {
+      "image": "media/nasa-S68-50712-apollo7-pad.jpg",
+      "title": "Apollo 7",
+      "chapter": "October: Apollo 7",
+      "date": "October 11, 1968",
+      "caption": "The Apollo 7 rocket under floodlights at Cape Kennedy before the first crewed Apollo flight.",
+      "credit": "NASA · S68-50712 · Public domain",
+      "creditShort": "Photo: NASA",
+      "kenburns": {
+        "x": 0.5,
+        "y": 0.45,
+        "zoom": 0.12
+      },
+      "narration": "Through all of this, one American project kept moving forward, quietly, almost out of sight. Less than two years earlier, a fire on the launch pad had killed three astronauts and nearly ended the Apollo program. In October, Apollo 7 finally flew. Wally Schirra, Donn Eisele and Walter Cunningham spent eleven days in orbit, and they sent back the first live television broadcast from an American spacecraft. Apollo was back."
+    },
+    {
+      "image": "media/loc-2020732391-nixon-election-night.jpg",
+      "title": "Election Night",
+      "chapter": "November: The Election",
+      "date": "November 6, 1968",
+      "caption": "Richard Nixon and his family at the Waldorf-Astoria in New York after his victory in the presidential election.",
+      "credit": "Bernard Gotfryd · Library of Congress · No known restrictions",
+      "creditShort": "Photo: Bernard Gotfryd / Library of Congress",
+      "kenburns": {
+        "x": 0.75,
+        "y": 0.4,
+        "zoom": 0.12
+      },
+      "narration": "In November, the country went to the polls. It was a three-way race between Vice President Hubert Humphrey, former Vice President Richard Nixon, and Alabama governor George Wallace. It was so close that the result wasn't clear until the next morning. Nixon won the popular vote by less than one percentage point. Here he is with his family at the Waldorf-Astoria in New York, under a sign with his campaign slogan. Nixon's the one."
+    },
+    {
+      "image": "media/nasa-S68-56050-apollo8-launch.jpg",
+      "title": "Leaving Earth",
+      "chapter": "December: Apollo 8 Launches",
+      "date": "December 21, 1968",
+      "caption": "Apollo 8 lifts off from Kennedy Space Center: the first crewed flight of the Saturn V rocket.",
+      "credit": "NASA · S68-56050 · Public domain",
+      "creditShort": "Photo: NASA",
+      "kenburns": {
+        "x": 0.5,
+        "y": 0.3,
+        "zoom": 0.12
+      },
+      "narration": "Which brings us to December. On the morning of December twenty-first, at seven fifty-one, Apollo 8 lifted off from Florida. It was the first time people had ever ridden the giant Saturn V rocket. Frank Borman, Jim Lovell and Bill Anders were about to do something no human being had done before. They were going to leave the Earth behind, and travel all the way to the Moon."
+    },
+    {
+      "image": "media/nasa-AS08-14-2383-earthrise.jpg",
+      "title": "Earthrise",
+      "chapter": "December: Earthrise",
+      "date": "December 24, 1968",
+      "caption": "Earth rising over the lunar horizon, photographed by Bill Anders from Apollo 8 in lunar orbit.",
+      "credit": "NASA · AS08-14-2383 · Public domain",
+      "creditShort": "Photo: NASA / Bill Anders",
+      "kenburns": {
+        "x": 0.5,
+        "y": 0.45,
+        "zoom": 0.16
+      },
+      "narration": "Three days later, they were circling the Moon. On Christmas Eve, as their spacecraft came around from the far side, Bill Anders looked out the window and saw the Earth rising over the gray lunar horizon. He called out for color film, and Jim Lovell handed him a roll. This is the picture he took. One small, blue world, floating alone in the dark. People often say it's one of the most important photographs ever made. And all those troubles of 1968? They're all down there, on that little blue marble."
+    }
+  ],
+  "vitrine": {
+    "poster": "media/nasa-S68-55816-apollo8-tv.jpg",
+    "title": "Christmas Eve from the Moon",
+    "chapter": "Christmas Eve, 1968",
+    "date": "December 24, 1968",
+    "caption": "Families across America watched a live broadcast from Apollo 8 in lunar orbit on their living-room sets.",
+    "credit": "NASA · Public domain",
+    "creditShort": "Photo: NASA",
+    "narration": "That same night, families across America gathered around sets just like this one. Apollo 8 was broadcasting live from lunar orbit, and it became one of the most-watched television broadcasts of its time. The astronauts took turns reading the first ten verses of the Book of Genesis. Then Frank Borman closed for the crew. Good night, good luck, a Merry Christmas, and God bless all of you. All of you on the good Earth.",
+    "image": "media/nasa-S68-55816-apollo8-tv.jpg"
+  },
+  "outro": {
+    "image": "media/nasa-S69-15737-welcome-home.jpg",
+    "title": "Welcome Home",
+    "chapter": "Epilogue",
+    "date": "December 27, 1968",
+    "creditShort": "Photo: NASA",
+    "kenburns": {
+      "x": 0.45,
+      "y": 0.4,
+      "zoom": 0.1
+    },
+    "narration": "On December twenty-seventh, Apollo 8 splashed down safely in the Pacific, and the crew was brought aboard the aircraft carrier USS Yorktown. Among the thousands of letters and telegrams that poured in afterward, one became famous. It was only a few words long. It said: Thank you, Apollo 8. You saved 1968.",
+    "closing": "That was nineteen sixty-eight. Thank you for walking through it with me. If you were there, I'd love to hear where you were when you saw that picture of the Earth. Until next time. Back in sixty-eight.",
+    "credit": "NASA · S69-15737 · Public domain"
+  }
+}
