@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rock Lore · Shorts</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    body { display: flex; align-items: center; justify-content: center; }
+    canvas { display: block; }
+    #start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      font: 600 28px/1 system-ui, sans-serif; color: #f3ede0; background: rgba(0,0,0,0.35); cursor: pointer; letter-spacing: 2px; }
+    #hud { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 system-ui, sans-serif; color: #aaa; }
+  </style>
+</head>
+<body>
+  <div id="hud"></div>
+  <div id="start">▶&nbsp; Play</div>
+  <script type="module" src="/src/short/main.js"></script>
+</body>
+</html>

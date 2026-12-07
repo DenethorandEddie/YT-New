@@ -4,6 +4,7 @@
 // the parts losslessly and adds the soundtrack.
 //
 //   node scripts/render-parallel.mjs --episode 1968-earthrise --jobs 4 [--w 1920 --h 1080 --fps 30] [--webcodecs]
+//   Shorts: --page short.html --w 1080 --h 1920 --mix public/shorts/<id>/audio/mix.m4a
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, existsSync, renameSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -17,7 +18,8 @@ const opt = (n, d) => { const i = argv.indexOf(`--${n}`); return i < 0 ? d : (ar
 const episode = opt('episode', '1968-earthrise');
 const jobs = Number(opt('jobs', 4));
 const fps = Number(opt('fps', 30));
-const pass = ['--episode', episode, '--fps', String(fps), '--w', opt('w', '1920'), '--h', opt('h', '1080')];
+const page = opt('page', null);
+const pass = ['--episode', episode, '--fps', String(fps), '--w', opt('w', '1920'), '--h', opt('h', '1080'), ...(page ? ['--page', page] : [])];
 // All parts must come from the same encoder to be joined without re-encoding. In-browser
 // H.264 is usually available to only one browser at a time, so the parts use PNG + ffmpeg.
 const encodeArgs = opt('webcodecs', false) ? [] : ['--png'];
@@ -71,5 +73,5 @@ writeFileSync(list, parts.map((p) => `file '${p}'`).join('\n'));
 const silent = out.replace(/\.mp4$/, '-video.mp4');
 const r = spawnSync('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', silent], { stdio: 'inherit' });
 if (r.status !== 0) process.exit(1);
-mux(silent, resolve(root, 'public/episodes', episode, 'audio/mix.m4a'), out);
+mux(silent, resolve(root, opt('mix', `public/episodes/${episode}/audio/mix.m4a`)), out);
 console.log(`wrote ${out}`);
