@@ -35,9 +35,6 @@ const lino = new LinocutPipeline(renderer, W, H);
 const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const cardCanvas = mkCanvas(W, H);
 const cardTex = new THREE.CanvasTexture(cardCanvas); cardTex.colorSpace = THREE.NoColorSpace;
-const filmCanvas = mkCanvas(640, 480);
-const filmTex = new THREE.CanvasTexture(filmCanvas); filmTex.colorSpace = THREE.NoColorSpace;
-filmTex.minFilter = THREE.LinearFilter; filmTex.generateMipmaps = false;
 const layer = mkCanvas(W, H);
 const lg = layer.getContext('2d');
 const layerTex = new THREE.CanvasTexture(layer); layerTex.colorSpace = THREE.SRGBColorSpace;
@@ -66,6 +63,12 @@ function drawCaptions(groups, t, highlight) {
   if (!gr) return;
   const k = Math.min(1, (t - gr.t0) / 0.12);
   const size = 68;
+  // soft ink shade behind the caption so it reads on bright frames
+  lg.save(); lg.globalAlpha = k;
+  lg.translate(W / 2, H * 0.7); lg.scale(1, 0.28);
+  const sh = lg.createRadialGradient(0, 0, 0, 0, 0, W * 0.6);
+  sh.addColorStop(0, 'rgba(10,8,7,0.45)'); sh.addColorStop(0.6, 'rgba(10,8,7,0.2)'); sh.addColorStop(1, 'rgba(10,8,7,0)');
+  lg.fillStyle = sh; lg.fillRect(-W, -W * 0.6, 2 * W, 1.2 * W); lg.restore();
   lg.save();
   lg.translate(W / 2, H * 0.7 + (1 - k) * 10);
   lg.globalAlpha = k;
@@ -95,13 +98,21 @@ async function init() {
 
   // archival clips
   const videos = {};
-  await Promise.all(Object.entries(ep.clips || {}).map(([k, src]) => new Promise((res, rej) => {
+  // each clip gets its own canvas + texture; aspect = display aspect (archive film is anamorphic)
+  await Promise.all(Object.entries(ep.clips || {}).map(([k, def]) => new Promise((res, rej) => {
+    const { src, aspect } = typeof def === 'string' ? { src: def } : def;
     const v = document.createElement('video');
     v.muted = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous';
     v.src = `${base}/${src}`;
-    v.addEventListener('loadeddata', () => res(), { once: true });
+    v.addEventListener('loadeddata', () => {
+      const cw = Math.min(1920, v.videoWidth), ch = Math.round(cw * v.videoHeight / v.videoWidth);
+      const canvas = mkCanvas(cw, ch);
+      const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.NoColorSpace;
+      tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+      videos[k] = { v, canvas, ctx: canvas.getContext('2d'), tex, aspect: aspect || v.videoWidth / v.videoHeight };
+      res();
+    }, { once: true });
     v.addEventListener('error', () => rej(new Error(`video ${src}`)), { once: true });
-    videos[k] = v;
   })));
   const seek = (v, time, exact) => new Promise((res) => {
     if (!exact) { if (Math.abs(v.currentTime - time) > 0.25) v.currentTime = time; if (v.paused) v.play().catch(() => {}); res(); return; }
@@ -128,22 +139,22 @@ async function init() {
   const progress = (shot, t) => { const x = Math.min(1, Math.max(0, (t - shot.t0) / (shot.t1 - shot.t0))); return shot.linear ? x : x * x * (3 - 2 * x) * 0.5 + x * 0.5; };
 
   const cg = cardCanvas.getContext('2d');
-  const fg = filmCanvas.getContext('2d');
   const xf = new THREE.Vector4();
   let activeClip = null;
 
   const renderAt = async (t, exact = recording) => {
     const shot = ep.shots.find((s) => t >= s.t0 && t < s.t1) || ep.shots.at(-1);
-    const look = { ...shot.look, flood: ep.flood ? ep.flood(t) : 0, debugRaw: params.has('raw') ? 1 : 0 };
+    const base_ = typeof shot.look === 'function' ? shot.look(t) : shot.look;
+    const look = { ...base_, flood: ep.flood ? ep.flood(t) : 0, debugRaw: params.has('raw') ? 1 : 0 };
     for (const k in ep.sets) ep.sets[k].group.visible = k === shot.set;
     if (shot.clip) {
-      const v = videos[shot.clip];
+      const c = videos[shot.clip], v = c.v;
       if (activeClip && activeClip !== v) activeClip.pause();
       activeClip = v;
-      await seek(v, shot.from + (t - shot.t0), exact);
-      fg.drawImage(v, 0, 0, 640, 480);
-      filmTex.needsUpdate = true;
-      lino.renderImage(filmTex, frame(4 / 3, shot, progress(shot, t)), look, t);
+      await seek(v, Math.min(shot.from + (t - shot.t0) * (shot.rate || 1), v.duration - 0.04), exact);
+      c.ctx.drawImage(v, 0, 0, c.canvas.width, c.canvas.height);
+      c.tex.needsUpdate = true;
+      lino.renderImage(c.tex, frame(c.aspect, shot, progress(shot, t)), look, t);
     } else if (shot.photo) {
       if (activeClip) { activeClip.pause(); activeClip = null; }
       const ph = photos[shot.photo];
@@ -209,7 +220,7 @@ async function init() {
   const toggle = () => {
     playing = !playing;
     start.style.display = playing ? 'none' : 'flex';
-    if (playing) { audio.currentTime = t; audio.play().catch(() => {}); } else { audio.pause(); Object.values(videos).forEach((v) => v.pause()); }
+    if (playing) { audio.currentTime = t; audio.play().catch(() => {}); } else { audio.pause(); Object.values(videos).forEach((c) => c.v.pause()); }
   };
   start.addEventListener('click', toggle);
   addEventListener('keydown', (e) => {

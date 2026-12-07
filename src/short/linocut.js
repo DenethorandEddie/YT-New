@@ -26,12 +26,14 @@ export const LinocutShader = {
     red: { value: new THREE.Color('#a5161c') },
     flood: { value: 0 },           // ink-flood transition 0..1
     debugRaw: { value: 0 },
+    lino: { value: 0 },            // 0: clean film print, 1: full linocut carving
+    grain: { value: 1 },
   },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
   fragmentShader: /* glsl */`
     precision highp float;
     uniform sampler2D tSrc, tDepth, tNormal;
-    uniform float debugRaw, useGeo, time, cameraNear, cameraFar, exposure, contrast, period, angle, edge, redAmount, flood;
+    uniform float lino, grain, debugRaw, useGeo, time, cameraNear, cameraFar, exposure, contrast, period, angle, edge, redAmount, flood;
     uniform vec4 srcXform;
     uniform vec2 resolution;
     uniform vec3 ink, paper, red;
@@ -120,6 +122,23 @@ export const LinocutShader = {
       vec3 redc = red * (0.93 + 0.07 * fib);
       vec3 col = mix(inkc, mix(pap, redc, rp), white);
 
+      // clean film print: smooth tone from ink to bone paper, film grain, gate weave, vignette
+      if (lino < 0.999) {
+        vec2 weave = vec2(hash(vec2(frame, 3.3)) - 0.5, hash(vec2(frame, 5.1)) - 0.5) * 1.2 / resolution;
+        vec3 cf = src(vUv + weave);
+        if (useGeo > 0.5) cf = pow(cf / (1.0 + cf), vec3(1.0 / 2.2)) * 1.6;
+        cf *= exposure;
+        float Lf = clamp((lum(cf) - 0.5) * contrast + 0.5, 0.0, 1.0);
+        Lf = Lf * Lf * (3.0 - 2.0 * Lf) * 0.35 + Lf * 0.65;          // gentle S-curve
+        float g = (hash(px + fract(time * 7.13) * 911.0) - 0.5) * 0.09 * grain;
+        Lf = clamp(Lf + g * (1.0 - abs(Lf - 0.5)), 0.0, 1.0);
+        vec3 tone = mix(ink * 0.9, paper * 1.02, Lf);
+        tone = mix(tone, mix(ink, redc, smoothstep(0.0, 0.5, Lf)), rp * 0.85);
+        vec2 q = vUv - 0.5;
+        tone *= 1.0 - dot(q, q) * 0.55;
+        col = mix(tone, col, lino);
+      }
+
       // ink-flood transition
       if (flood > 0.0) {
         float fl = fbm(px * 0.004 + 7.0) * 0.6 + fbm(px * 0.03) * 0.4;
@@ -177,7 +196,7 @@ export class LinocutPipeline {
 
   apply(look, time) {
     const u = this.material.uniforms;
-    const d = { exposure: 1, contrast: 1, period: 7.5, angle: 0.6, edge: 1, redAmount: 1, flood: 0, ...look };
+    const d = { exposure: 1, contrast: 1, period: 7.5, angle: 0.6, edge: 1, redAmount: 1, flood: 0, lino: 0, grain: 1, debugRaw: 0, ...look };
     for (const k of Object.keys(d)) if (u[k]) u[k].value = d[k];
     u.time.value = time;
     const r = this.renderer;

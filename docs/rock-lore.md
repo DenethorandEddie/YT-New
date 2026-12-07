@@ -19,7 +19,11 @@ ve gerektiğinde küçük bir yer/isim etiketi bulunur.
   CC BY-SA kullanılmaz (paylaşım zorunluluğu videoya geçer). Ajans ve konser fotoğrafları kullanılmaz. Yapay yüz ve deepfake kullanılmaz.
   İyi kaynaklar: 1970'lerden önce ABD'de telif notu olmadan yayımlanmış plak şirketi tanıtım fotoğrafları,
   Library of Congress William P. Gottlieb koleksiyonu, Nationaal Archief (Anefo) ve Wikimedia Commons'ta lisansı kontrol edilmiş dosyalar.
-- **3D sadece nesneler ve mekânlar için** kullanılır: pres, el, şişe, ocak, parmak uçları, gitar sapı, sahne.
+- **Nesneler ve eller de gerçek görüntüyle gösterilir:** CC0, public domain ya da CC BY lisanslı fotoğraf ve videolar kullanılır.
+  Tanınabilir yüzü olan alakasız kişiler kadraja alınmaz; sadece eller ve nesneler görünür.
+  Yazı, logo ya da marka varsa kadraj dışında bırakılır.
+- **Varsayılan görünüm temiz bir film baskısıdır:** kemik beyazı ile mürekkep siyahı arası ton, hafif gren ve vinyet.
+  Oyma "linocut" deseni sadece birkaç vurucu anda aksan olarak kullanılır: şehir illüstrasyonu, kan damlası, "Darker." ve kapanış kartı.
 - **Gerçek arşiv görüntüsü:** sadece kamu malı film kullanılır (ör. National Archives).
   Aynı baskı dilinden geçirilir ve ekranda "ARCHIVE FILM · yıl" etiketiyle gösterilir.
 - **Grubun kendi tarzı:** renk, yazı ve hava o grubun dönemine göre seçilir. Logo, albüm kapağı ve gerçek fotoğraf kopyalanmaz.
@@ -78,11 +82,15 @@ What he did next helped invent heavy metal.
 **Açıklamanın sonuna (kaynak ve krediler):**
 
 ```
-Archive film: Ford Motor Company, 1931 (U.S. National Archives, public domain).
-Photos: Black Sabbath promotional photo, 1970 (public domain, via Wikimedia Commons);
+Archive film: Ford Motor Company films, 1920s–1931 (U.S. National Archives, public domain).
+Photos of the people: Black Sabbath promotional photo, 1970 (public domain);
 Django Reinhardt, 1946, by William P. Gottlieb (Library of Congress, public domain);
-Tony Iommi, New Haven Coliseum, 1978, by Carl Lender (CC BY 2.0, https://creativecommons.org/licenses/by/2.0/). Photos stylized.
-Narration voice and music: AI-generated (ElevenLabs). 3D illustrations are original artwork.
+Tony Iommi, New Haven Coliseum, 1978, by Carl Lender (CC BY 2.0).
+B-roll (via Wikimedia Commons): Blackstar Amplification (CC BY 4.0); Xotic Guitars & Effects / @XoticUs (CC BY 3.0);
+Freestocks (CC BY 3.0); Shixart1985 (CC BY 2.0); sbaimo (CC BY 2.0); cogdogblog (CC BY 2.0);
+Federico Cardoner (CC BY 2.0); Summerlee Museum of Scottish Industrial Life (CC BY 3.0); George Shuklin (public domain).
+CC BY 2.0: https://creativecommons.org/licenses/by/2.0/ · CC BY 3.0: https://creativecommons.org/licenses/by/3.0/ · CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+All images color-graded and cropped. Narration voice and music: AI-generated (ElevenLabs).
 ```
 
 YouTube yüklerken "Altered or synthetic content" sorusuna **Evet** denir (yapay ses).
