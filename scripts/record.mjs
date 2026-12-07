@@ -50,7 +50,7 @@ const browser = await chromium.launch({ args });
 const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
 page.on('console', (m) => { if (m.type() === 'error') console.error('[page]', m.text()); });
 page.on('pageerror', (e) => console.error('[page]', e.message));
-await page.goto(`${url}${opt('page', '')}?record=1&episode=${episode}&w=${w}&h=${h}`);
+await page.goto(`${url}${opt('page', '')}?record=1&episode=${episode}&w=${w}&h=${h}${opt('query', '')}`);
 const info = await page.evaluate(async () => {
   const m = await window.museumReady;
   return { duration: m.duration, chapters: m.chapters, audio: m.audio, title: `${m.episode.title}: ${m.episode.subtitle}` };

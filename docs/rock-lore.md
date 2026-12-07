@@ -4,14 +4,24 @@
 **Ton:** Esprili, samimi "rock'çı arkadaş". Belgesel ağırlığı yok; merak, kısa espri, net kanca.
 **Konu:** Rock tarihinin efsaneleri, kazaları, gizemleri, rekabetleri. 1950'lerden bugüne.
 
-## Görsel dil: hibrit
+## Görsel dil: "Doom Linocut"
 
-- **3D set** (three.js): her hikâyenin geçtiği yer. Fabrika, stüdyo, sahne, plakçalar...
-- **Kolaj katmanı:** punk fanzin estetiği. Yırtık kâğıt, bant, kauçuk damga, fidye notu harfleri, keçeli kalem çizimleri.
-- **Grubun kendi tarzı:** her video, anlattığı grubun dönemine ve havasına göre renk ve yazı seçer.
-  Logo, albüm kapağı ve gerçek fotoğraf kopyalanmaz; sadece hava taklit edilir.
-  Örnek: Black Sabbath için Birmingham endüstriyel karanlığı, kemik beyazı kâğıt, kan kırmızısı ve mor, gotik yazı.
-- **Altyazı:** kelime kelime, ekranın alt-orta kısmında, o an söylenen kelime renkli.
+Klasik "AI slop" görünümünden (ekranın her yerinde yazı, ikon, nokta) bilerek kaçılır. Ekranda yazı olarak sadece altyazı
+ve gerektiğinde küçük bir yer/isim etiketi bulunur.
+
+- **Tek baskı dili:** her kare, el oyması bir linol baskıya dönüştürülür (`src/short/linocut.js`).
+  Kemik beyazı kâğıt üstünde siyah mürekkep var. Işık, yüzeyin yönünü takip eden oyma çizgileri olarak çıkar.
+  Kenarlar mürekkep konturla çizilir. Kayık basılmış tek bir kan kırmızısı kalıp eklenir.
+  Kâğıt lifi, mürekkep lekesi ve 12 fps "kaynama" efekti de kullanılır. Böylece filtre gibi değil, basılmış gibi durur.
+- **3D setler** (three.js): hikâyenin geçtiği yerler. Fabrika, Birmingham sokakları, oda, plakçalar, mutfak, sahne...
+- **Karakterler:** kartondan kesilmiş gibi profil siluetleri, eklemli kukla gibi hareket ederler.
+  Fotoğraftan kopyalanmaz; sadece tanınır özellikler kullanılır: saç, bıyık, haç kolye, gitar biçimi.
+  Gerçek yüz taklidi, gerçekçi AI yüzü ve deepfake kullanılmaz.
+- **Gerçek arşiv görüntüsü:** sadece kamu malı film kullanılır (ör. National Archives).
+  Aynı baskı dilinden geçirilir ve ekranda "ARCHIVE FILM · yıl" etiketiyle gösterilir.
+- **Grubun kendi tarzı:** renk, yazı ve hava o grubun dönemine göre seçilir. Logo, albüm kapağı ve gerçek fotoğraf kopyalanmaz.
+  Örnek: Black Sabbath için Birmingham endüstriyel karanlığı, gotik yazı ve doom.
+- **Altyazı:** kelime kelime ilerler, o an söylenen kelime kırmızı olur.
   Shorts arayüzü ekranın altını ve sağını kapattığı için önemli her şey y ≈ 250–1450 arasında tutulur.
 
 ## Telif kuralları (çok önemli)
@@ -29,13 +39,17 @@
 ## Short üretimi
 
 ```
-src/short/main.js                Shorts motoru (3D + kolaj + altyazı, kayıt arayüzü)
-src/short/collage.js             kolaj araçları (kâğıt, bant, damga, fidye notu, keçeli kalem)
-src/short/props.js               3D setler (fabrika, plakçalar, gitar başı, sahne)
-src/short/episodes/<id>.js       her Short'un sahne zamanlaması ve kolaj anları
+src/short/main.js                Shorts motoru (çekim listesi, arşiv klipleri, kartlar, altyazı, kayıt arayüzü)
+src/short/linocut.js             "Doom Linocut" baskı shader'ı
+src/short/cutouts.js             karton karakterler, eller, gitarlar
+src/short/sets.js, props.js      3D setler
+src/short/episodes/<id>.js       her Short'un çekim listesi (3D / arşiv / kart), kamera ve görünüm ayarları
+public/shorts/<id>/media/        kamu malı arşiv film kesitleri
 public/shorts/<id>/audio/        anlatım, kelime zamanları (words.json), müzik, efektler, mix.m4a
 scripts/shorts/<id>-mix.sh       ses miksi
 ```
+
+Sahne ayıklama: adrese `&raw=1` eklenirse baskı efekti olmadan ham 3D görüntü gelir.
 
 Canlı izleme: `npm run dev`, sonra `http://localhost:5173/short.html?episode=iommi`
 
@@ -57,6 +71,15 @@ In 1965, 17-year-old Tony Iommi lost two fingertips on his last day at a sheet-m
 What he did next helped invent heavy metal.
 
 #heavymetal #blacksabbath #tonyiommi #rockhistory #shorts
+
+**Açıklamanın sonuna (kaynak ve krediler):**
+
+```
+Archive film: Ford Motor Company, 1931 (U.S. National Archives, public domain).
+Narration voice and music: AI-generated (ElevenLabs). Illustrations are original artwork.
+```
+
+YouTube yüklerken "Altered or synthetic content" sorusuna **Evet** denir (yapay ses).
 
 **İlk yorum (sabitle):** Which rock story should we tell next? 🤘
 
