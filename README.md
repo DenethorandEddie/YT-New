@@ -67,6 +67,15 @@ Diğer seçenekler:
 | `--mix-only` | Sadece ses miksini (`audio/mix.m4a`) üret | |
 | `--png` | Eski ve yavaş yöntem: her kare PNG olarak ffmpeg'e | kapalı |
 
+Ekran kartı olmayan makinelerde (ör. bulut sunucusu) render yavaştır; bölümü parçalara ayırıp
+paralel render etmek için:
+
+```bash
+node scripts/render-parallel.mjs --episode 1968-earthrise --jobs 4
+```
+
+Biten parçalar `out/<id>-parts/` içinde saklanır; yarıda kesilirse aynı komut kaldığı yerden devam eder.
+
 Kayıt, videoyu doğrudan tarayıcının içinde (WebCodecs, mümkünse donanım H.264) kodlar.
 Tarayıcı bunu desteklemezse otomatik olarak PNG + ffmpeg yöntemine geçer.
 
@@ -147,5 +156,7 @@ src/textures.js            prosedürel zemin/duvar/ahşap dokuları, etiket ve b
 scripts/record.mjs         kare kare render, MP4, ses miksi ve birleştirme
 scripts/narrate.mjs        ElevenLabs ile seslendirme
 scripts/mix.mjs            ffmpeg ses miksi (ducking, loudnorm)
+scripts/render-parallel.mjs  CPU'da parçalı paralel render, birleştirme ve ses ekleme
+docs/episode-1-youtube.md  1. bölümün YouTube başlığı, açıklaması, bölümleri ve kaynakları
 public/episodes/<id>/      episode.json, media/ (görseller, filmler), audio/ (anlatım, müzik, miks)
 ```
