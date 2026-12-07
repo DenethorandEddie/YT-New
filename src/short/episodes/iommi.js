@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { buildFactory, buildTurntable, buildHeadstock } from '../props.js';
 import { buildTown, buildRoom, buildShadowWall, buildKitchen, buildStove, buildBench, buildHandScene, buildFretting, buildGig } from '../sets.js';
-import { makeFigure, makeHand } from '../cutouts.js';
+import { makeHand } from '../cutouts.js';
 
 export const meta = {
   title: 'Heavy metal exists because of a factory accident',
@@ -20,6 +20,8 @@ const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x < 0.5 ? 4 * x * 
 const lerp = (a, b, f) => a + (b - a) * f;
 const lerpV = (a, b, f) => a.map((v, i) => lerp(v, b[i], f));
 const move = (a, b, t, t0, t1) => lerpV(a, b, ease((t - t0) / (t1 - t0)));
+
+const PHOTO = { exposure: 1.05, contrast: 1.25, period: 5.5, edge: 0.45, angle: 0.5 };
 
 export function setup(scene) {
   const S = {
@@ -38,10 +40,7 @@ export function setup(scene) {
     neck: buildHeadstock(),
     gig: buildGig(),
   };
-  // young Tony at the press, and his hand on the sheet
-  const tony17 = makeFigure({ hair: 'mod', color: '#111' });
-  tony17.group.scale.setScalar(0.42); tony17.group.position.set(-1.7, 2.5, 0.9);
-  S.factory.group.add(tony17.group);
+  // his hand on the sheet, under the press
   const pressHand = makeHand({});
   pressHand.group.scale.setScalar(0.32); pressHand.group.rotation.set(0, Math.PI / 2, 0); pressHand.group.position.set(0.1, 1.13, 0.75);
   pressHand.pose([0.1, 0.1, 0.12, 0.15]);
@@ -52,18 +51,17 @@ export function setup(scene) {
   // ------------------------------------------------------------------ shot list
   const shots = [
     // hook
-    { t0: 0, t1: 1.83, set: 'gig', look: { exposure: 1.1, contrast: 1.2 },
-      update: (t) => S.gig.update(t, { who: 'tony', hits: [0.3], glow: 1, bang: 0.6 }),
-      cam: (t) => ({ pos: move([2.6, 1.0, 9.0], [1.6, 1.5, 6.4], t, 0, 1.83), target: [0, 2.7, -1], fov: 50 }) },
+    { t0: 0, t1: 1.83, photo: 'i78', look: PHOTO, zoom: [0.66, 0.52], center: [[0.44, 0.42], [0.48, 0.32]] },
     { t0: 1.83, t1: 3.35, clip: 'd', from: 1.0, look: { exposure: 1.7, contrast: 1.15, angle: 0.3, period: 8.5, edge: 0.7 }, zoom: [1.0, 0.86], center: [0.5, 0.5] },
     { t0: 3.35, t1: 4.45, clip: 'b', from: 2.0, look: { exposure: 1.9, contrast: 1.15, angle: 2.2, period: 8.5, edge: 0.7 }, zoom: [0.95, 0.85], center: [0.55, 0.5] },
     // Birmingham, 1965
     { t0: 4.45, t1: 8.4, set: 'town', look: { exposure: 1.05, contrast: 1.15 },
       update: (t) => S.town.update(t),
       cam: (t) => ({ pos: move([-3, 3.2, 12], [1.5, 5.0, 9], t, 4.45, 8.4), target: move([2, 6, -20], [5, 9, -25], t, 4.45, 8.4), fov: 52 }) },
-    { t0: 8.4, t1: 12.8, set: 'factory', look: { exposure: 1.15, contrast: 1.2 },
-      update: (t) => { S.factory.update(t, SLAM_T); tony17.pose(t, { look: -0.05 }); },
-      cam: (t) => ({ pos: move([1.2, 1.0, 6.2], [-0.2, 1.15, 4.6], t, 8.4, 12.8), target: [-1.3, 2.9, -3], fov: 55 }) },
+    { t0: 8.4, t1: 10.95, photo: 'i70', look: PHOTO, zoom: [0.7, 0.3], center: [[0.45, 0.36], [0.32, 0.14]] },
+    { t0: 10.95, t1: 12.8, set: 'factory', look: { exposure: 1.15, contrast: 1.2 },
+      update: (t) => { S.factory.update(t, SLAM_T); },
+      cam: (t) => ({ pos: move([1.2, 1.0, 6.2], [-0.2, 1.15, 4.6], t, 10.95, 12.8), target: [-1.3, 2.9, -3], fov: 55 }) },
     { t0: 12.8, t1: 15.3, clip: 'c', from: 4.8, look: { exposure: 1.6, contrast: 1.15, angle: 1.1, period: 8.5, edge: 0.7 }, zoom: [0.9, 0.8], center: [0.42, 0.5] },
     // the press
     { t0: 15.3, t1: SLAM_T, set: 'factory', look: { exposure: 1.2, contrast: 1.25 },
@@ -82,10 +80,8 @@ export function setup(scene) {
     { t0: 24.4, t1: 28.6, set: 'vinyl', look: { exposure: 1.2, contrast: 1.2 },
       update: (t) => S.vinyl.update(t, 24.0),
       cam: (t) => { const a = lerp(0.6, -0.1, ease((t - 24.4) / 4.2)); return { pos: [-0.4 + Math.sin(a) * 3.2, lerp(2.9, 2.2, ease((t - 24.4) / 4.2)), Math.cos(a) * 3.2], target: [-0.4, 0.55, 0], fov: 48 }; } },
-    { t0: 28.6, t1: 32.2, set: 'wall', look: { exposure: 0.6, contrast: 1.2 },
-      update: (t) => S.wall.update(t, 30.95),
-      cam: (t) => ({ pos: move([0.2, 2.4, 9.0], [0.5, 2.3, 7.2], t, 28.6, 32.2), target: [0.6, 2.4, -3], fov: 48 }) },
-    // "Hold my washing-up liquid"
+    { t0: 28.6, t1: 29.7, photo: 'django', look: PHOTO, zoom: [0.46, 0.42], center: [[0.46, 0.36], [0.46, 0.34]], linear: true },
+    { t0: 29.7, t1: 32.2, photo: 'django', look: PHOTO, zoom: [0.42, 0.34], center: [[0.46, 0.34], [0.8, 0.49]] },
     { t0: 32.2, t1: 35.8, set: 'kitchen', look: { exposure: 1.15, contrast: 1.2 },
       update: (t) => S.kitchen.update(t),
       cam: (t) => (t < 33.85
@@ -109,27 +105,19 @@ export function setup(scene) {
       update: (t) => S.neck.update(t, 49.3, 50.9),
       cam: (t) => ({ pos: move([-0.6, 3.2, 1.5], [0.3, 2.6, 1.25], t, 49.1, 51.5), target: move([0.5, 0, 0.1], [1.1, 0.1, 0.1], t, 49.1, 51.5), fov: 48 }) },
     // the sound: three cuts on Lower. Looser. Darker.
-    { t0: 51.5, t1: 52.53, set: 'gig', look: { exposure: 1.1, contrast: 1.25 },
-      update: (t) => S.gig.update(t, { hits: [51.5], glow: 1, bang: 1 }),
-      cam: () => ({ pos: [0, 1.8, 11], target: [0, 2.6, -2], fov: 50 }) },
-    { t0: 52.53, t1: 53.38, set: 'gig', look: { exposure: 1.1, contrast: 1.25 },
-      update: (t) => S.gig.update(t, { hits: [52.53], glow: 1, bang: 1 }),
-      cam: (t) => ({ pos: move([2.2, 2.0, 5.6], [2.0, 2.1, 5.1], t, 52.53, 53.38), target: [0, 2.5, -0.8], fov: 50 }) },
-    { t0: 53.38, t1: 54.3, set: 'gig', look: { exposure: 1.1, contrast: 1.25 },
-      update: (t) => S.gig.update(t, { hits: [53.38], glow: 0.8, front: 0.7, bang: 1 }),
-      cam: (t) => ({ pos: move([1.3, 2.8, 2.2], [1.1, 2.78, 1.9], t, 53.38, 54.3), target: [0, 2.7, -0.8], fov: 42 }) },
-    { t0: 54.3, t1: 56.4, set: 'gig', look: { exposure: 1.1, contrast: 1.2 },
-      update: (t) => S.gig.update(t, { hits: [55.35], glow: 1, crowdOn: true, bang: 0.6 }),
-      cam: (t) => ({ pos: move([0, 1.2, 9.5], [0, 1.4, 8.4], t, 54.3, 56.4), target: [0, 2.4, -2], fov: 50 }) },
-    // ...and every heavy riff since
-    ...[['spiky', 56.4, 57.2, [-2.4, 1.6, 5.5]], ['wild', 57.2, 58.0, [2.6, 2.2, 5.8]], ['mod', 58.0, 58.8, [0, 1.0, 7.5]]].map(([who, t0, t1, p]) => ({
-      t0, t1, set: 'gig', look: { exposure: 1.1, contrast: 1.25 },
-      update: (t) => S.gig.update(t, { who, hits: [t0], glow: 1, bang: 1 }),
-      cam: (t) => ({ pos: move(p, p.map((v, i) => v * (i === 1 ? 1 : 0.9)), t, t0, t1), target: [0, 2.4, -1], fov: 50 }),
-    })),
-    { t0: 58.8, t1: 62.1, set: 'gig', look: { exposure: 1.1, contrast: 1.2 },
-      update: (t) => S.gig.update(t, { hits: [58.8, 60.68], glow: 0.7, front: 0.55, bang: 0.2 }),
-      cam: (t) => ({ pos: move([1.9, 2.6, 3.6], [1.2, 2.75, 2.3], t, 58.8, 62.1), target: [0, 2.6, -0.8], fov: 45 }) },
+    // Lower. Looser. Darker. — three hard cuts into the 1978 live photo
+    { t0: 51.5, t1: 52.53, photo: 'i78', look: PHOTO, zoom: [0.36, 0.3], center: [0.26, 0.64], linear: true },
+    { t0: 52.53, t1: 53.38, photo: 'i78', look: PHOTO, zoom: [0.4, 0.33], center: [0.5, 0.8], linear: true },
+    { t0: 53.38, t1: 54.3, photo: 'i78', look: { ...PHOTO, exposure: 0.85 }, zoom: [0.3, 0.25], center: [0.465, 0.2], linear: true },
+    // That sound became Black Sabbath: from Tony out to the whole band
+    { t0: 54.3, t1: 56.4, photo: 'sabbath', look: PHOTO, zoom: [0.62, 0.8], center: [[0.3, 0.35], [0.8, 0.42]] },
+    // ...and basically every heavy riff since
+    // ...and every heavy riff since; a riff hits you right in the chest (the amps)
+    { t0: 56.4, t1: 59.6, set: 'gig', look: { exposure: 0.8, contrast: 1.25 },
+      update: (t) => S.gig.update(t, { who: null, hits: [56.5, 57.43, 58.19, 60.68], glow: 0.8, crowdOn: true }),
+      cam: (t) => ({ pos: move([0, 1.3, 10.5], [0, 1.6, 7.6], t, 56.4, 59.6), target: [0, 2.2, -4], fov: 50 }) },
+    { t0: 59.6, t1: 60.68, photo: 'i78', look: PHOTO, zoom: [0.95, 0.85], center: [0.42, 0.5], linear: true },
+    { t0: 60.68, t1: 62.1, photo: 'i78', look: { ...PHOTO, exposure: 1.2 }, zoom: [0.6, 0.54], center: [0.36, 0.64], linear: true },
     { t0: 62.1, t1: 63.9, clip: 'a', from: 0.6, look: { exposure: 1.6, contrast: 1.15, angle: 0.4, period: 8.5, edge: 0.7 }, zoom: [1.0, 0.85], center: [0.5, 0.52] },
     { t0: 63.9, t1: 65.5, card: 'end', look: { exposure: 1, contrast: 1 } },
   ];
@@ -186,11 +174,18 @@ export function setup(scene) {
       g.restore();
     };
     lt('BIRMINGHAM, ENGLAND · 1965', 4.75, 8.3);
-    lt('TONY IOMMI, 17', 8.7, 12.6);
+    lt('TONY IOMMI', 8.7, 10.8);
     lt('DJANGO REINHARDT', 26.4, 28.5);
     const tag = (t0, t1) => { if (t >= t0 && t < t1) { g.save(); g.font = '400 24px "Special Elite"'; g.fillStyle = 'rgba(231,220,196,0.75)'; g.fillText('ARCHIVE FILM · 1931', 80, H * 0.1); g.restore(); } };
     tag(1.83, 4.45); tag(12.8, 15.3); tag(62.1, 63.9);
+    const credit = (text, t0, t1) => { if (t >= t0 && t < t1) { g.save(); g.font = '400 24px "Special Elite"'; g.fillStyle = 'rgba(231,220,196,0.75)'; g.fillText(text, 80, H * 0.1); g.restore(); } };
+    credit('PHOTO · CARL LENDER, 1978', 0, 1.83);
+    credit('PHOTO · 1970', 8.4, 10.95);
+    credit('PHOTO · WILLIAM P. GOTTLIEB, 1946', 28.6, 32.2);
+    credit('PHOTO · CARL LENDER, 1978', 51.5, 54.3);
+    credit('PHOTO · CARL LENDER, 1978', 59.6, 62.1);
+    credit('PHOTO · 1970', 54.3, 56.4);
   }
 
-  return { sets: S, shots, flood, card, overlay, clips: { a: 'media/ford-1931-a.webm', b: 'media/ford-1931-b.webm', c: 'media/ford-1931-c.webm', d: 'media/ford-1931-d.webm' } };
+  return { sets: S, shots, photos: { i78: 'media/iommi-1978.jpg', i70: 'media/iommi-1970.jpg', django: 'media/django-1946.jpg', sabbath: 'media/sabbath-1970.jpg' }, flood, card, overlay, clips: { a: 'media/ford-1931-a.webm', b: 'media/ford-1931-b.webm', c: 'media/ford-1931-c.webm', d: 'media/ford-1931-d.webm' } };
 }

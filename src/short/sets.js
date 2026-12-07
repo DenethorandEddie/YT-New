@@ -156,7 +156,7 @@ export function buildKitchen() {
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.18, 16), std({ color: '#e01818', roughness: 0.4 })); cap.position.y = 1.08; bottle.add(cap);
   bottle.position.set(0.9, 1.61, -0.75); bottle.scale.setScalar(0.8); g.add(bottle);
   const boy = makeFigure({ hair: 'mod', color: '#121212' });
-  boy.group.position.set(-1.0, 2.55, -0.5); boy.group.scale.setScalar(0.6); g.add(boy.group);
+  boy.group.position.set(-1.0, 2.55, -0.5); boy.group.scale.setScalar(0.6); boy.group.visible = false; g.add(boy.group);
   const key = new THREE.PointLight('#fff2dc', 26, 8, 1.6); key.position.set(0.6, 2.6, -0.9); g.add(key);
   g.add(new THREE.HemisphereLight('#2a2630', '#000', 0.25));
   return { group: g, fog: ['#000', 0.0], update(t) { boy.pose(t, { look: -0.12 }); } };
@@ -327,7 +327,7 @@ export function buildGig() {
       let pulse = 0;
       for (const h of hits) if (t >= h) pulse = Math.max(pulse, Math.exp(-(t - h) * 4));
       for (const k in figs) figs[k].group.visible = k === who;
-      figs[who].pose(t, { strum: 1, bang });
+      if (figs[who]) figs[who].pose(t, { strum: 1, bang });
       beams.forEach(({ spot, cone, i }) => {
         const sw = Math.sin(t * 0.8 + i * 2) * 0.12;
         cone.rotation.z = sw;

@@ -110,6 +110,23 @@ async function init() {
     v.currentTime = time;
   });
 
+  // still photographs (public domain / CC BY), moved with a slow push or pan
+  const photos = {};
+  const loader = new THREE.TextureLoader();
+  await Promise.all(Object.entries(ep.photos || {}).map(([k, src]) => loader.loadAsync(`${base}/${src}`).then((tx) => {
+    tx.colorSpace = THREE.NoColorSpace; tx.anisotropy = 4;
+    photos[k] = { tex: tx, aspect: tx.image.width / tx.image.height };
+  })));
+  // crop of an image of the given aspect: z = visible fraction of its height, c = centre (x right, y down)
+  const frame = (aspect, shot, f) => {
+    const z = shot.zoom[0] + (shot.zoom[1] - shot.zoom[0]) * f;
+    const c = Array.isArray(shot.center[0]) ? [0, 1].map((i) => shot.center[0][i] + (shot.center[1][i] - shot.center[0][i]) * f) : shot.center;
+    const sx = (W / H) / aspect * z, sy = z;
+    const clamp = (o, s) => (s >= 1 ? (1 - s) / 2 : Math.min(1 - s, Math.max(0, o)));
+    return xf.set(sx, sy, clamp(c[0] - sx / 2, sx), clamp(1 - c[1] - sy / 2, sy));
+  };
+  const progress = (shot, t) => { const x = Math.min(1, Math.max(0, (t - shot.t0) / (shot.t1 - shot.t0))); return shot.linear ? x : x * x * (3 - 2 * x) * 0.5 + x * 0.5; };
+
   const cg = cardCanvas.getContext('2d');
   const fg = filmCanvas.getContext('2d');
   const xf = new THREE.Vector4();
@@ -126,11 +143,11 @@ async function init() {
       await seek(v, shot.from + (t - shot.t0), exact);
       fg.drawImage(v, 0, 0, 640, 480);
       filmTex.needsUpdate = true;
-      const f = Math.min(1, Math.max(0, (t - shot.t0) / (shot.t1 - shot.t0)));
-      const z = shot.zoom[0] + (shot.zoom[1] - shot.zoom[0]) * f;
-      const sx = (W / H) / (4 / 3) * z, sy = z;
-      xf.set(sx, sy, shot.center[0] - sx / 2, shot.center[1] - sy / 2);
-      lino.renderImage(filmTex, xf, look, t);
+      lino.renderImage(filmTex, frame(4 / 3, shot, progress(shot, t)), look, t);
+    } else if (shot.photo) {
+      if (activeClip) { activeClip.pause(); activeClip = null; }
+      const ph = photos[shot.photo];
+      lino.renderImage(ph.tex, frame(ph.aspect, shot, progress(shot, t)), look, t);
     } else {
       if (activeClip) { activeClip.pause(); activeClip = null; }
       if (shot.card) {

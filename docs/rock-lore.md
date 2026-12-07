@@ -14,9 +14,12 @@ ve gerektiğinde küçük bir yer/isim etiketi bulunur.
   Kenarlar mürekkep konturla çizilir. Kayık basılmış tek bir kan kırmızısı kalıp eklenir.
   Kâğıt lifi, mürekkep lekesi ve 12 fps "kaynama" efekti de kullanılır. Böylece filtre gibi değil, basılmış gibi durur.
 - **3D setler** (three.js): hikâyenin geçtiği yerler. Fabrika, Birmingham sokakları, oda, plakçalar, mutfak, sahne...
-- **Karakterler:** kartondan kesilmiş gibi profil siluetleri, eklemli kukla gibi hareket ederler.
-  Fotoğraftan kopyalanmaz; sadece tanınır özellikler kullanılır: saç, bıyık, haç kolye, gitar biçimi.
-  Gerçek yüz taklidi, gerçekçi AI yüzü ve deepfake kullanılmaz.
+- **İnsanlar gerçek fotoğraflarla gösterilir:** sadece kamu malı (public domain) ya da CC BY lisanslı fotoğraflar kullanılır.
+  Fotoğraf yavaş bir itme veya kaydırma hareketiyle (Ken Burns) ve aynı baskı diliyle gösterilir. Ekranda küçük bir "PHOTO · fotoğrafçı, yıl" kredisi yer alır.
+  CC BY-SA kullanılmaz (paylaşım zorunluluğu videoya geçer). Ajans ve konser fotoğrafları kullanılmaz. Yapay yüz ve deepfake kullanılmaz.
+  İyi kaynaklar: 1970'lerden önce ABD'de telif notu olmadan yayımlanmış plak şirketi tanıtım fotoğrafları,
+  Library of Congress William P. Gottlieb koleksiyonu, Nationaal Archief (Anefo) ve Wikimedia Commons'ta lisansı kontrol edilmiş dosyalar.
+- **3D sadece nesneler ve mekânlar için** kullanılır: pres, el, şişe, ocak, parmak uçları, gitar sapı, sahne.
 - **Gerçek arşiv görüntüsü:** sadece kamu malı film kullanılır (ör. National Archives).
   Aynı baskı dilinden geçirilir ve ekranda "ARCHIVE FILM · yıl" etiketiyle gösterilir.
 - **Grubun kendi tarzı:** renk, yazı ve hava o grubun dönemine göre seçilir. Logo, albüm kapağı ve gerçek fotoğraf kopyalanmaz.
@@ -76,7 +79,10 @@ What he did next helped invent heavy metal.
 
 ```
 Archive film: Ford Motor Company, 1931 (U.S. National Archives, public domain).
-Narration voice and music: AI-generated (ElevenLabs). Illustrations are original artwork.
+Photos: Black Sabbath promotional photo, 1970 (public domain, via Wikimedia Commons);
+Django Reinhardt, 1946, by William P. Gottlieb (Library of Congress, public domain);
+Tony Iommi, New Haven Coliseum, 1978, by Carl Lender (CC BY 2.0, https://creativecommons.org/licenses/by/2.0/). Photos stylized.
+Narration voice and music: AI-generated (ElevenLabs). 3D illustrations are original artwork.
 ```
 
 YouTube yüklerken "Altered or synthetic content" sorusuna **Evet** denir (yapay ses).
