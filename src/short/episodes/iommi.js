@@ -59,10 +59,9 @@ export function setup(scene) {
       update: (t) => S.town.update(t),
       cam: (t) => ({ pos: move([-3, 3.2, 12], [1.5, 5.0, 9], t, 4.45, 8.4), target: move([2, 6, -20], [5, 9, -25], t, 4.45, 8.4), fov: 52 }) },
     { t0: 8.4, t1: 10.95, photo: 'i70', look: PHOTO, zoom: [0.7, 0.3], center: [[0.45, 0.36], [0.32, 0.14]] },
-    { t0: 10.95, t1: 12.8, set: 'factory', look: { exposure: 1.15, contrast: 1.2 },
+    { t0: 10.95, t1: 15.3, set: 'factory', look: { exposure: 1.15, contrast: 1.2 },
       update: (t) => { S.factory.update(t, SLAM_T); },
-      cam: (t) => ({ pos: move([1.2, 1.0, 6.2], [-0.2, 1.15, 4.6], t, 10.95, 12.8), target: [-1.3, 2.9, -3], fov: 55 }) },
-    { t0: 12.8, t1: 15.3, clip: 'c', from: 4.8, look: { exposure: 1.6, contrast: 1.15, angle: 1.1, period: 8.5, edge: 0.7 }, zoom: [0.9, 0.8], center: [0.42, 0.5] },
+      cam: (t) => ({ pos: move([1.2, 1.0, 6.2], [0.3, 1.3, 3.4], t, 10.95, 15.3), target: move([-0.6, 2.4, -3], [0.1, 1.5, 0.2], t, 10.95, 15.3), fov: 55 }) },
     // the press
     { t0: 15.3, t1: SLAM_T, set: 'factory', look: { exposure: 1.2, contrast: 1.25 },
       update: (t) => { S.factory.update(t, SLAM_T); },
@@ -177,7 +176,7 @@ export function setup(scene) {
     lt('TONY IOMMI', 8.7, 10.8);
     lt('DJANGO REINHARDT', 26.4, 28.5);
     const tag = (t0, t1) => { if (t >= t0 && t < t1) { g.save(); g.font = '400 24px "Special Elite"'; g.fillStyle = 'rgba(231,220,196,0.75)'; g.fillText('ARCHIVE FILM · 1931', 80, H * 0.1); g.restore(); } };
-    tag(1.83, 4.45); tag(12.8, 15.3); tag(62.1, 63.9);
+    tag(1.83, 4.45); tag(62.1, 63.9);
     const credit = (text, t0, t1) => { if (t >= t0 && t < t1) { g.save(); g.font = '400 24px "Special Elite"'; g.fillStyle = 'rgba(231,220,196,0.75)'; g.fillText(text, 80, H * 0.1); g.restore(); } };
     credit('PHOTO · CARL LENDER, 1978', 0, 1.83);
     credit('PHOTO · 1970', 8.4, 10.95);
@@ -187,5 +186,5 @@ export function setup(scene) {
     credit('PHOTO · 1970', 54.3, 56.4);
   }
 
-  return { sets: S, shots, photos: { i78: 'media/iommi-1978.jpg', i70: 'media/iommi-1970.jpg', django: 'media/django-1946.jpg', sabbath: 'media/sabbath-1970.jpg' }, flood, card, overlay, clips: { a: 'media/ford-1931-a.webm', b: 'media/ford-1931-b.webm', c: 'media/ford-1931-c.webm', d: 'media/ford-1931-d.webm' } };
+  return { sets: S, shots, photos: { i78: 'media/iommi-1978.jpg', i70: 'media/iommi-1970.jpg', django: 'media/django-1946.jpg', sabbath: 'media/sabbath-1970.jpg' }, flood, card, overlay, clips: { a: 'media/ford-1931-a.webm', b: 'media/ford-1931-b.webm', d: 'media/ford-1931-d.webm' } };
 }
